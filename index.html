@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Enviar Reporte PDF</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f4f7fb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    padding:50px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    text-align:center;
+    width:400px;
+}
+
+h1{
+    color:#1e293b;
+    margin-bottom:15px;
+}
+
+p{
+    color:#64748b;
+    margin-bottom:30px;
+}
+
+button{
+    background:#0f172a;
+    color:white;
+    border:none;
+    padding:18px 35px;
+    font-size:18px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.status{
+    margin-top:20px;
+    font-weight:bold;
+}
+
+.success{
+    color:#15803d;
+}
+
+.error{
+    color:#dc2626;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Generar Reporte Diario</h1>
+
+    <p>
+        Presione el botón para generar y enviar el PDF al grupo.
+    </p>
+
+    <button id="btn">
+        ENVIAR PDF
+    </button>
+
+    <div id="status" class="status"></div>
+
+</div>
+
+<script>
+
+const btn = document.getElementById('btn');
+const status = document.getElementById('status');
+
+btn.addEventListener('click', async ()=>{
+
+    btn.disabled=true;
+    status.innerHTML='Generando reporte...';
+
+    try{
+
+        const response = await fetch(
+            'https://automatizaciones.santafevalores.com/webhook/reporte-bonos-sfv',
+            {
+                method:'POST',
+                headers:{
+                    'Content-Type':'application/json'
+                },
+                body:JSON.stringify({
+                    usuario:'equipo'
+                })
+            }
+        );
+
+        if(!response.ok){
+            throw new Error();
+        }
+
+        status.innerHTML='✅ PDF enviado correctamente.';
+        status.className='status success';
+
+    }
+
+    catch(err){
+
+        status.innerHTML='❌ Error al enviar reporte.';
+        status.className='status error';
+
+    }
+
+    btn.disabled=false;
+
+});
+
+</script>
+
+</body>
+
+</html>
